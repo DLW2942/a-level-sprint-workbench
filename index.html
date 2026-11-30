@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1526">
+<title>A级冲刺工作台</title>
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0f1a2e; --card:#152238; --card2:#1b2b45;
+  --line:#243756; --txt:#e8eefc; --dim:#93a4c0; --dim2:#6f819c;
+  --acc:#ff7a45; --acc2:#ffb26b; --ok:#37d67a; --warn:#ffc94d; --bad:#ff5c5c;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding-bottom:78px;overscroll-behavior-y:contain}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+
+/* 顶部 */
+.hero{padding:18px 0 10px}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand h1{font-size:19px;margin:0;letter-spacing:.5px}
+.tag{font-size:11px;color:var(--dim2);border:1px solid var(--line);padding:2px 7px;border-radius:999px}
+.cd{margin-top:14px;background:linear-gradient(160deg,#182743,#111c30);border:1px solid var(--line);
+  border-radius:var(--r);padding:14px 16px}
+.cd .lab{font-size:12px;color:var(--dim)}
+.cd .num{display:flex;align-items:flex-end;gap:10px;margin-top:4px}
+.cd .big{font-size:40px;font-weight:700;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.cd .big small{font-size:14px;font-weight:500;color:var(--dim);margin-left:3px}
+.cd .clock{margin-left:auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;text-align:right}
+.cd .bar{height:6px;border-radius:999px;background:#0a1222;margin-top:12px;overflow:hidden}
+.cd .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:999px}
+
+/* 提示条 */
+.notice{margin-top:10px;border-radius:12px;padding:10px 13px;font-size:13px;line-height:1.55;
+  border:1px solid var(--line);background:#101c2f;color:var(--dim)}
+.notice b{color:var(--txt)}
+.notice.warn{border-color:#4a3a1c;background:#231b0d;color:#ffdf9e}
+.notice.bad{border-color:#4a2323;background:#241014;color:#ffc0c0}
+
+/* 今日 */
+.sec{margin-top:18px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.sec-h h2{font-size:15px;margin:0;color:#dfe9ff}
+.sec-h span{font-size:12px;color:var(--dim2)}
+.day{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.day .top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
+.day .top .pill{background:#20304b;color:#cfe0ff;border-radius:999px;padding:2px 9px;font-size:12px}
+.day .top .st{margin-left:auto}
+.block{margin-top:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);padding:12px}
+.block.out{border-left:3px solid var(--acc)}
+.block.mem{border-left:3px solid #4d7cff}
+.block .bh{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.block .bh b{color:var(--txt);font-size:13px}
+.chk{display:flex;gap:11px;align-items:flex-start;margin:9px 0 0;cursor:pointer}
+.box{flex:0 0 24px;height:24px;border-radius:7px;border:1.5px solid #3c5479;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:14px;transition:.15s}
+.chk input{position:absolute;opacity:0;width:1px;height:1px}
+.chk input:checked+.box{background:var(--ok);border-color:var(--ok);color:#08210f}
+.chk input:checked+.box+.tx{color:var(--dim2);text-decoration:line-through}
+.chk .tx{font-size:14px;line-height:1.55}
+
+/* 进度 */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pc{background:#101c2f;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.pc b{display:block;font-size:20px;line-height:1.2}
+.pc span{font-size:11px;color:var(--dim2)}
+
+/* 启动计时 */
+.go{margin-top:12px;display:flex;gap:10px}
+.go button{flex:1;border:0;border-radius:13px;padding:14px;font-size:15px;font-weight:600;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#241206;font-family:inherit}
+.go button.ghost{flex:0 0 42%;background:#16233a;color:#dbe6ff;border:1px solid var(--line);font-weight:500}
+
+/* 计划表 */
+.plan{display:flex;flex-direction:column;gap:9px}
+.prow{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 12px}
+.prow.cur{border-color:#3f5c8a;box-shadow:0 0 0 1px #24395c inset}
+.prow.behind{border-color:#4b2f2f}
+.prow .ph{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.prow .ph .d{font-size:13px;font-weight:700;color:#fff}
+.prow .ph .dot{width:7px;height:7px;border-radius:50%;background:#3c5479}
+.prow.cur .dot{background:var(--acc)}
+.prow.done .dot{background:var(--ok)}
+.prow .ph .r{margin-left:auto;font-size:11px;letter-spacing:.3px}
+.prow .ln{font-size:13px;margin-top:6px;color:#cfdcf5}
+.prow .ln i{color:var(--dim2);font-style:normal;font-size:11px;display:inline-block;width:52px}
+
+/* 资源 */
+.fold{background:var(--card);border:1px solid var(--line);border-radius:13px;margin-bottom:9px;overflow:hidden}
+.fold summary{list-style:none;padding:13px;font-size:14px;cursor:pointer;display:flex;align-items:center}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"+";margin-left:auto;color:var(--dim2);font-size:17px}
+.fold[open] summary::after{content:"–"}
+.fold .in{padding:0 13px 13px;font-size:13px;color:#c9d6ee}
+.tbls{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.tr{display:flex;gap:8px;background:#101c2f;border-radius:9px;padding:8px 10px;font-size:12.5px}
+.tr .n{flex:0 0 92px;color:#e6efff}
+.tr .v{color:var(--dim)}
+
+/* 分值条 */
+.score{margin-top:6px}
+.sc{display:flex;align-items:center;gap:9px;margin-top:7px;font-size:12.5px}
+.sc .nm{flex:0 0 74px;color:#cfdcf5}
+.sc .bg{flex:1;height:9px;border-radius:999px;background:#0a1222;overflow:hidden}
+.sc .fg{height:100%;border-radius:999px;background:linear-gradient(90deg,#4d7cff,#7aa0ff)}
+.sc .fg.hot{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.sc .pt{flex:0 0 84px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+
+/* 错题 */
+.form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
+.form label{display:block;font-size:12px;color:var(--dim);margin:9px 0 5px}
+.form input,.form select,.form textarea{width:100%;background:#0e1926;border:1px solid var(--line);
+  color:var(--txt);border-radius:10px;padding:11px 12px;font-size:14px;font-family:inherit}
+.form textarea{min-height:60px;resize:vertical}
+.form button{margin-top:12px;width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:600;
+  background:linear-gradient(135deg,#4d7cff,#7aa0ff);color:#06101f;font-family:inherit}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:8px}
+.rec .h{display:flex;gap:8px;font-size:12px;color:var(--dim);align-items:center}
+.rec .h .k{background:#20304b;color:#cfe0ff;border-radius:6px;padding:1px 7px;font-size:11px}
+.rec .h .x{margin-left:auto;color:#ff8a8a;font-size:12px;cursor:pointer}
+.rec .b{font-size:13.5px;margin-top:5px}
+.empty{text-align:center;color:var(--dim2);font-size:13px;padding:22px 0}
+
+/* 底部导航 */
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,18,32,.94);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.nav button{background:none;border:0;color:var(--dim2);font-size:11px;padding:6px 0;border-radius:10px;font-family:inherit}
+.nav button.on{color:#fff;background:#16233a}
+.nav button b{display:block;font-size:17px;line-height:1.3;font-weight:500}
+
+/* 计时遮罩 */
+.mask{position:fixed;inset:0;background:rgba(6,10,20,.92);display:none;align-items:center;justify-content:center;z-index:20}
+.mask.on{display:flex}
+.tm{text-align:center;padding:24px}
+.tm .big{font-size:62px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.tm .ph1{font-size:14px;color:var(--acc2);margin-top:6px;min-height:22px}
+.tm .bar{width:230px;height:8px;border-radius:999px;background:#16233a;margin:18px auto;overflow:hidden}
+.tm .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.tm button{margin-top:6px;border:0;border-radius:12px;padding:12px 22px;font-size:14px;font-weight:600;
+  background:#22304b;color:#dbe6ff;font-family:inherit}
+.foot{margin:22px 0 8px;font-size:11.5px;color:var(--dim2);line-height:1.7}
+.foot b{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="brand"><h1>英语 A 级冲刺工作台</h1><span class="tag">15 天 · 每天 5 小时</span></div>
+    <div class="cd">
+      <div class="lab">距离 12-13 考试</div>
+      <div class="num"><div class="big" id="cdDays">—<small>天</small></div>
+        <div class="clock" id="cdClock">—</div></div>
+      <div class="bar"><i id="cdBar" style="width:0%"></i></div>
+    </div>
+    <div id="notice"></div>
+  </div>
+
+  <!-- 今日 -->
+  <section id="tab-today">
+    <div class="sec">
+      <div class="sec-h"><h2>今天要做的两段</h2><span id="todayTag"></span></div>
+      <div class="day">
+        <div class="top"><span class="pill" id="dPill">D—</span><span id="dDate">—</span>
+          <span class="st" id="dState"></span></div>
+        <div class="block out">
+          <div class="bh"><b>14:30—17:00 · 输出段</b><span id="outDone"></span></div>
+          <label class="chk"><input type="checkbox" id="ckAm"><span class="box">✓</span>
+            <span class="tx" id="outTx">—</span></label>
+        </div>
+        <div class="block mem">
+          <div class="bh"><b>21:30—24:00 · 记忆段</b><span id="memDone"></span></div>
+          <label class="chk"><input type="checkbox" id="ckPm"><span class="box">✓</span>
+            <span class="tx" id="memTx">—</span></label>
+        </div>
+        <div class="go">
+          <button id="btnStart">开始 30 分钟</button>
+          <button class="ghost" id="btnJump">查看全部 15 天</button>
+        </div>
+        <div class="pgrid">
+          <div class="pc"><b id="pcDone">0</b><span>已完成时段</span></div>
+          <div class="pc"><b id="pcLeft">30</b><span>剩余时段</span></div>
+          <div class="pc"><b id="pcBehind">0</b><span>落后天数</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 天 -->
+  <section id="tab-plan" hidden>
+    <div class="sec">
+      <div class="sec-h"><h2>15 天四阶段</h2><span>当天高亮，落后的标红边</span></div>
+      <div class="plan" id="planList"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><h2>落后了怎么办</h2><span>我的建议，非官方</span></div>
+      <div class="notice">
+        落后 <b>1—2 天</b>：不补课，直接把漏掉的错题并进第二天的「重做错题」里。
+        落后 <b>3 天以上</b>：砍掉 D7 的阅读第 2 套、D9 的语法第 2 套，保住 D11—D13 三套计时卷。
+        唯一不能砍的是 <b>D11—D13</b>，那是你练节奏的地方。
+      </div>
+    </div>
+  </section>
+
+  <!-- 资源 -->
+  <section id="tab-res" hidden>
+    <div class="sec">
+      <div class="sec-h"><h2>分值口径</h2><span>依据教育部大纲</span></div>
+      <div class="day">
+        <div class="score" id="scoreBars"></div>
+        <div class="foot" style="margin:12px 0 0">
+          分值合计 100 分；考试时长 120 分钟（听力 20′＋语法 10′＋阅读 40′＋英译汉 25′＋写作 25′）。
+          工具书旧版标成听力 15、英译汉 20，此处一律按官方表，不再用旧数。
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h2>12 份纸质试卷去向</h2><span>别让卷子闲着</span></div>
+      <details class="fold"><summary>展开看每份卷用在哪天</summary>
+        <div class="in" id="paperList"></div>
+      </details>
+      <details class="fold"><summary>23:00 断电怎么排</summary>
+        <div class="in">
+          断电不等于停工，只等于停止充电。<b>23:00 前</b>把电脑、手机、小夜灯插上充满；
+          <b>23:00 以后</b>一律纸笔＋小夜灯，背模板、抄错题、做纸卷，不依赖屏幕。
+          周五、周六断电延后到 24:00，那两天可以把记忆段用满。
+        </div>
+      </details>
+      <details class="fold"><summary>30 分钟怎么用（启动卡四段）</summary>
+        <div class="in">
+          0—5′ 认卷，只找五个部分的起始页码；5—20′ 做听力 Section A 5 题，音频只放一遍；
+          20—28′ 对答案，每题写一句错因；28—30′ 写下明天第一步，卡夹进真题册第一页。
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 错题 -->
+  <section id="tab-log" hidden>
+    <div class="sec">
+      <div class="sec-h"><h2>错题与生词本</h2><span id="logCount">0 条</span></div>
+      <div class="form">
+        <label>类型</label>
+        <select id="fType"><option value="错题">错题</option><option value="生词">生词</option><option value="模板句">模板句</option></select>
+        <label>来源（套次 + 题号，如 2026.6 听力 Q3）</label>
+        <input id="fSrc" placeholder="2026.6 听力 Q3">
+        <label>错因</label>
+        <select id="fWhy">
+          <option>没听清</option><option>词不认识</option><option>语法点不会</option>
+          <option>读题慢/时间不够</option><option>粗心涂错</option><option>蒙的</option>
+        </select>
+        <label>记一句（怎么改 / 下次看到什么信号词）</label>
+        <textarea id="fNote" placeholder="例：听到 by the end of last week 就该选 had done"></textarea>
+        <button id="btnAdd">存进本子</button>
+      </div>
+      <div id="logList"></div>
+      <div class="go" style="margin-top:10px">
+        <button class="ghost" id="btnCopy" style="flex:1">复制全部（发给自己）</button>
+        <button class="ghost" id="btnClear" style="flex:0 0 30%">清空</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <b>能核对的事实</b>：五部分分值、时间分配来自《考点指南》官方表；12 份试卷清单来自纸质目录；
+    15 天窗口与时段来自你的定稿计划（11-28 至 12-12）。<br>
+    <b>我的判断（非事实）</b>：30 分钟启动、落后处理、优先保 D11—D13，都是策略建议，不保证过线。
+    考试开考时间按上午 9:00 估算，以准考证为准。<br>
+    本页数据只存在你自己的手机里（localStorage），不上传任何服务器。
+  </div>
+</div>
+
+<nav class="nav"><div class="in">
+  <button data-tab="today" class="on"><b>◎</b>今日</button>
+  <button data-tab="plan"><b>≡</b>15 天</button>
+  <button data-tab="res"><b>▤</b>资源</button>
+  <button data-tab="log"><b>✎</b>错题</button>
+</div></nav>
+
+<div class="mask" id="mask"><div class="tm">
+  <div class="big" id="tmBig">30:00</div>
+  <div class="ph1" id="tmPhase">0—5 分钟：认卷，只找页码</div>
+  <div class="bar"><i id="tmBar"></i></div>
+  <button id="tmStop">结束</button>
+</div></div>
+
+<script>
+const EXAM = new Date("2026-12-13T09:00:00+08:00");
+
+const PLAN = [
+ {d:1,date:"2026-11-28",w:"六",am:"计时做 2026.6 真题整套：120 分钟，不翻书、不暂停",pm:"对答案，按官方五部分统计得分，做一张「失分地图」"},
+ {d:2,date:"2026-11-29",w:"日",am:"重做 D1 的选择题错题，逐题标错因：词汇 / 语法 / 技巧 / 粗心",pm:"背格式清单与两个模板骨架，圈定三大主攻块"},
+ {d:3,date:"2026-11-30",w:"一",am:"写作专项：建议信＋通知各默写 1 遍，再限时写 1 篇",pm:"精听 2025.6 听力 Q1—10，背 20 个高频听写词"},
+ {d:4,date:"2026-12-01",w:"二",am:"写作：再背 2 个模板，限时写 2 篇，按格式清单自检",pm:"英译汉：三步排除法＋高频词前半"},
+ {d:5,date:"2026-12-02",w:"三",am:"翻译：历年真题段落翻译限时做 2 段，先写后对",pm:"高频词后半＋五个必译点，精听 1 套"},
+ {d:6,date:"2026-12-03",w:"四",am:"阅读：背同义替换 25 组＋秒杀四步法，做 2025.6 阅读 Q36—45",pm:"阅读错题回炉，手抄一遍同义替换对照表"},
+ {d:7,date:"2026-12-04",w:"五",am:"阅读第 2 套（2024.12 Q36—45），精读词形五步法",pm:"词形变化：2024.6 / 2023.12 真题词形题，总结后缀"},
+ {d:8,date:"2026-12-05",w:"六",am:"匹配四步＋填表，做 2023.12 真题 Q46—55",pm:"语法 Q21—30（2023.6 真题），错题按考点归类"},
+ {d:9,date:"2026-12-06",w:"日",am:"语法第 2 套（2022.12 Q21—35）＋简答 Q56—60",pm:"精听；把 D3—D8 错题快速过一遍，只看错因"},
+ {d:10,date:"2026-12-07",w:"一",am:"分项混合：各题型各做一组，找出仍薄弱的 2 项",pm:"默写 4 个写作模板＋翻译骨架句，标记薄弱项"},
+ {d:11,date:"2026-12-08",w:"二",am:"预测卷（一）严格计时 120′，按官方时间分配",pm:"对答案，只改写作和翻译，看模板是否背熟"},
+ {d:12,date:"2026-12-09",w:"三",am:"押题卷（一）严格计时 120′",pm:"对答案＋错题归因，圈出反复错的考点"},
+ {d:13,date:"2026-12-10",w:"四",am:"2025.12 真题严格计时 120′，练「先写作文 / 翻译」的顺序",pm:"三套卷错题汇总，按题型排最后两天的优先级"},
+ {d:14,date:"2026-12-11",w:"五",am:"只看 D11—D13 的错题，重做一遍，不刷新题",pm:"五个最有用页速览＋涂卡规范"},
+ {d:15,date:"2026-12-12",w:"六",am:"默写模板＋翻译骨架句；按官方时间表在脑内推演考场",pm:"照考前清单备齐证件文具，早点睡，不熬夜"}
+];
+
+const PAPERS = [
+ ["2026.6 真题","D1","整套计时摸底（最新一套）"],
+ ["2025.12 真题","D13","整套计时（压轴）"],
+ ["2025.6 / 2024.12 / 2024.6 / 2023.12 / 2023.6 / 2022.12","D3—D10","拆成分项素材，不整套计时"],
+ ["预测卷（一）","D11","整套计时模考"],
+ ["押题卷（一）","D12","整套计时模考"],
+ ["预测卷（二）/ 押题卷（二）","备用","某套低于目标时加练，或 D14 前保温"]
+];
+
+const SCORE = [["听力",20,20],["语法",15,10],["阅读",35,40],["英译汉",15,25],["写作",15,25]];
+
+const K_PROG="alv_prog_v1", K_LOG="alv_log_v1";
+const readJSON=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let prog=readJSON(K_PROG,{});
+let logs=readJSON(K_LOG,[]);
+
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayYmd=ymd(new Date());
+const parseDay=s=>{const p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])};
+const planForDate=s=>PLAN.find(p=>p.date===s)||null;
+
+function tick(){
+  const now=new Date(), ms=EXAM-now;
+  const days=Math.floor(ms/864e5);
+  const h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1000)%60;
+  document.getElementById("cdDays").innerHTML=(ms>0?days:"0")+"<small>天</small>";
+  document.getElementById("cdClock").textContent=ms>0?("剩 "+pad(h)+":"+pad(m)+":"+pad(s)):"已开考";
+  const start=parseDay("2026-11-28"), total=EXAM-start, used=now-start;
+  const pct=Math.max(0,Math.min(100,used/total*100));
+  document.getElementById("cdBar").style.width=pct.toFixed(1)+"%";
+  const nd=document.getElementById("notice");
+  const hr=now.getHours();
+  let cls="",txt="";
+  if(ms<=0){cls="bad";txt="<b>考试日已到</b>：只看动作卡和模板，不翻难题。";}
+  else if(hr>=23||hr<6){cls="warn";txt="<b>已过 23:00</b>：现在只用纸笔＋小夜灯，别开电脑，别刷手机。";}
+  else if(hr>=18){cls="warn";txt="<b>现在有电</b>：把电脑、手机、小夜灯插上充满，23:00 之后没得充。";}
+  else if(hr>=14&&hr<17){cls="";txt="<b>现在是输出段</b>：动笔，不开新难题。";}
+  else {cls="";txt="非固定时段：只做 30 分钟启动卡，别自创计划。";}
+  nd.className="notice "+cls; nd.innerHTML=txt;
+  paintCard();
+}
+setInterval(tick,1000);
+
+function paintCard(){
+  const p=planForDate(todayYmd);
+  const pill=document.getElementById("dPill"),dt=document.getElementById("dDate");
+  const st=document.getElementById("dState");
+  if(!p){
+    pill.textContent="考前";dt.textContent=todayYmd;
+    document.getElementById("outTx").textContent="12-13 考试当天：只看各部分末尾的动作卡和模板，不翻难题。";
+    document.getElementById("memTx").textContent="带准考证、身份证、2B 铅笔、橡皮；提前到场。";
+    st.textContent="今天不在 15 天窗口内";
+    return;
+  }
+  pill.textContent="D"+p.d; dt.textContent=p.date+"（周"+p.w+"）";
+  document.getElementById("outTx").textContent=p.am;
+  document.getElementById("memTx").textContent=p.pm;
+  const k="D"+p.d, s=prog[k]||{};
+  const am=document.getElementById("ckAm"), pm=document.getElementById("ckPm");
+  am.checked=!!s.am; pm.checked=!!s.pm;
+  document.getElementById("outDone").textContent=s.am?"已完成":"";
+  document.getElementById("memDone").textContent=s.pm?"已完成":"";
+  st.textContent=s.am&&s.pm?"今天两段都完成":(s.am||s.pm?"进行中":"未开始");
+  updateStats();
+}
+
+function updateStats(){
+  let doneBlocks=0, behind=0;
+  PLAN.forEach(p=>{
+    const s=prog["D"+p.d]||{};
+    const a=!!s.am,b=!!s.pm;
+    if(a)doneBlocks++; if(b)doneBlocks++;
+    if(p.date<todayYmd&&!(a&&b))behind++;
+  });
+  document.getElementById("pcDone").textContent=doneBlocks;
+  document.getElementById("pcLeft").textContent=30-doneBlocks;
+  document.getElementById("pcBehind").textContent=behind;
+}
+
+function toggle(which,on){
+  const p=planForDate(todayYmd); if(!p)return;
+  const k="D"+p.d; prog[k]=prog[k]||{}; prog[k][which]=on;
+  writeJSON(K_PROG,prog); paintCard(); renderPlan();
+}
+document.getElementById("ckAm").addEventListener("change",e=>toggle("am",e.target.checked));
+document.getElementById("ckPm").addEventListener("change",e=>toggle("pm",e.target.checked));
+
+function renderPlan(){
+  const box=document.getElementById("planList"); box.innerHTML="";
+  PLAN.forEach(p=>{
+    const s=prog["D"+p.d]||{}; const full=s.am&&s.pm;
+    const row=document.createElement("div");
+    row.className="prow"+(p.date===todayYmd?" cur":"")+(full?" done":"")+
+      (p.date<todayYmd&&!full?" behind":"");
+    row.innerHTML='<div class="ph"><span class="dot"></span><span class="d">D'+p.d+'</span>'+'
+      '<span>'+p.date.slice(5)+' 周'+p.w+'</span><span class="r">'+
+      (full?"✓ 完成":(s.am||s.pm?"1/2":"未做"))+'</span></div>'+
+      '<div class="ln"><i>下午</i>'+p.am+'</div>'+
+      '<div class="ln"><i>晚上</i>'+p.pm+'</div>';
+    box.appendChild(row);
+  });
+}
+
+function renderRes(){
+  const sb=document.getElementById("scoreBars");
+  sb.innerHTML=SCORE.map(function(x){
+    const n=x[0],pt=x[1],min=x[2], hot=(n==="阅读"||n==="听力");
+    return '<div class="sc"><span class="nm">'+n+'</span><div class="bg">'+
+      '<div class="fg'+(hot?' hot':'')+'" style="width:'+(pt/35*100)+'%"></div></div>'+
+      '<span class="pt">'+pt+' 分 / '+min+'′</span></div>';
+  }).join("");
+  document.getElementById("paperList").innerHTML='<div class="tbls">'+PAPERS.map(function(r){
+    return '<div class="tr"><span class="n">'+r[0]+'</span><span class="v">'+r[1]+' · '+r[2]+'</span></div>';
+  }).join("")+'</div>';
+}
+
+function renderLog(){
+  const box=document.getElementById("logList");
+  document.getElementById("logCount").textContent=logs.length+" 条";
+  if(!logs.length){box.innerHTML='<div class="empty">还没有记录。今天做错的每一题，都值得在这里留一句。</div>';return;}
+  box.innerHTML=logs.slice().reverse().map(function(r,i){
+    return '<div class="rec"><div class="h"><span class="k">'+(r.t||"错题")+'</span>'+
+    '<span>'+(r.src||"—")+'</span><span>'+r.why+'</span>'+
+    '<span class="x" data-i="'+(logs.length-1-i)+'">删除</span></div>'+
+    '<div class="b">'+String(r.note||"").replace(/</g,"&lt;")+'</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll(".x"),function(el){
+    el.addEventListener("click",function(e){
+      logs.splice(+e.target.dataset.i,1); writeJSON(K_LOG,logs); renderLog();
+    });
+  });
+}
+
+document.getElementById("btnAdd").addEventListener("click",function(){
+  const t=document.getElementById("fType").value;
+  const src=document.getElementById("fSrc").value.trim();
+  const why=document.getElementById("fWhy").value;
+  const note=document.getElementById("fNote").value.trim();
+  if(!src&&!note){alert("至少写一个题号或一句话");return;}
+  logs.push({t:t,src:src,why:why,note:note,at:ymd(new Date())});
+  writeJSON(K_LOG,logs);
+  document.getElementById("fSrc").value="";
+  document.getElementById("fNote").value="";
+  renderLog();
+});
+
+document.getElementById("btnCopy").addEventListener("click",function(){
+  if(!logs.length){alert("本子是空的");return;}
+  const txt=logs.map(function(r){return "["+r.at+"] "+r.t+" "+r.src+" — "+r.why+"\n  "+r.note;}).join("\n");
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){alert("已复制 "+logs.length+" 条");});}
+  else{prompt("手动复制：",txt);}
+});
+
+document.getElementById("btnClear").addEventListener("click",function(){
+  if(confirm("清空所有错题记录？")){logs=[];writeJSON(K_LOG,logs);renderLog();}
+});
+
+let tmId=null, tmLeft=1800;
+const PHASES=[[0,"0—5 分钟：认卷，只找五个部分的起始页码"],[5,"5—20 分钟：做听力 Section A 5 题，音频只放一遍"],
+  [20,"20—28 分钟：对答案，每题写一句错因"],[28,"28—30 分钟：写下明天第一步，合书"]];
+function fmt(s){return pad(Math.floor(s/60))+":"+pad(s%60)}
+function phaseText(el){
+  let t=PHASES[0][1];
+  for(let i=0;i<PHASES.length;i++){ if(el>=PHASES[i][0]*60) t=PHASES[i][1]; }
+  document.getElementById("tmPhase").textContent=t;
+}
+function openTm(){
+  document.getElementById("mask").classList.add("on");
+  tmLeft=1800;
+  document.getElementById("tmBig").textContent="30:00";
+  document.getElementById("tmBar").style.width="0%";
+  phaseText(0);
+  clearInterval(tmId);
+  tmId=setInterval(function(){
+    tmLeft--; if(tmLeft<=0){clearInterval(tmId);document.getElementById("tmBig").textContent="00:00";
+      document.getElementById("tmPhase").textContent="时间到。打勾，合书，今天就到这里。";return;}
+    document.getElementById("tmBig").textContent=fmt(tmLeft);
+    document.getElementById("tmBar").style.width=((1800-tmLeft)/1800*100).toFixed(1)+"%";
+    phaseText(1800-tmLeft);
+  },1000);
+}
+document.getElementById("btnStart").addEventListener("click",openTm);
+document.getElementById("tmStop").addEventListener("click",function(){
+  clearInterval(tmId); document.getElementById("mask").classList.remove("on");
+});
+
+const tabs=["today","plan","res","log"];
+Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(b){
+  b.addEventListener("click",function(){
+    const t=b.dataset.tab;
+    Array.prototype.forEach.call(document.querySelectorAll(".nav button"),function(x){
+      x.classList.toggle("on",x===b);
+    });
+    tabs.forEach(function(k){document.getElementById("tab-"+k).hidden=(k!==t);});
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+document.getElementById("btnJump").addEventListener("click",function(){
+  document.querySelector('.nav button[data-tab="plan"]').click();
+});
+
+renderRes(); renderPlan(); renderLog(); tick();
+</script>
+</body>
+</html>
